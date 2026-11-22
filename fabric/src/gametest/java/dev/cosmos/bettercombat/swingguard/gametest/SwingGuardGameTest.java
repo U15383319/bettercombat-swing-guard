@@ -1,5 +1,6 @@
 package dev.cosmos.bettercombat.swingguard.gametest;
 
+import dev.cosmos.bettercombat.swingguard.SwingGuard;
 import com.mojang.authlib.GameProfile;
 import dev.cosmos.bettercombat.swingguard.api.SwingGuardState;
 import io.netty.channel.embedded.EmbeddedChannel;
@@ -100,9 +101,11 @@ public class SwingGuardGameTest implements FabricGameTest {
         });
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE)
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 180)
     public void axeHitDisablesGuardAndStartsShieldCooldown(TestContext context) {
         ServerPlayerEntity player = player(context);
+        int cooldownTicks = SwingGuard.config().guardBreakCooldownTicks();
+        int checkedTicks = Math.min(cooldownTicks, 100);
         context.waitAndRun(65, () -> {
             start(player, AnimatedHand.MAIN_HAND);
             PlayerEntity attacker = attacker(context, player);
@@ -110,6 +113,33 @@ public class SwingGuardGameTest implements FabricGameTest {
             player.damage(player.getDamageSources().playerAttack(attacker), 5.0F);
             context.assertFalse(state(player).swingGuard$isGuarding(), "Axe shield disable must end the guard");
             context.assertTrue(player.getItemCooldownManager().isCoolingDown(Items.SHIELD), "Axe shield disable must apply the vanilla cooldown");
+            context.assertFalse(player.getItemCooldownManager().isCoolingDown(Items.IRON_SWORD), "The guarding weapon must remain usable");
+            context.assertEquals(state(player).swingGuard$getCooldownTicks(), cooldownTicks,
+                    "Shield disable must apply the configured guard cooldown");
+            if (checkedTicks < cooldownTicks) {
+                state(player).swingGuard$setCooldown(checkedTicks, cooldownTicks);
+            }
+            player.getInventory().selectedSlot = 1;
+            player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.STONE_SWORD));
+        });
+        if (checkedTicks > 1) {
+            context.waitAndRun(65 + checkedTicks - 1, () -> {
+                ((LivingEntityAccessor) player).setLastAttackedTicks(100);
+                context.assertEquals(state(player).swingGuard$getCooldownTicks(), 1, "One cooldown tick must remain");
+                start(player, AnimatedHand.MAIN_HAND);
+                context.assertFalse(state(player).swingGuard$isGuarding(), "Changing weapons must not bypass the cooldown");
+                context.assertFalse(player.blockedByShield(player.getDamageSources().playerAttack(attacker(context, player))),
+                        "A frontal hit must pass through during cooldown");
+            });
+        }
+        context.waitAndRun(65 + Math.max(1, checkedTicks), () -> {
+            context.assertEquals(state(player).swingGuard$getCooldownTicks(), 0, "Guard cooldown must expire");
+            context.assertFalse(state(player).swingGuard$isGuarding(), "The interrupted guard must not resume on its own");
+            ((LivingEntityAccessor) player).setLastAttackedTicks(100);
+            start(player, AnimatedHand.MAIN_HAND);
+            context.assertTrue(state(player).swingGuard$isGuarding(), "The first valid swing after cooldown must guard");
+            context.assertTrue(player.blockedByShield(player.getDamageSources().playerAttack(attacker(context, player))),
+                    "A frontal hit must be blocked after cooldown");
             context.complete();
         });
     }

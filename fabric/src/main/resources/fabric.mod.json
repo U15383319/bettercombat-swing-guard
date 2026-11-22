@@ -12,6 +12,9 @@
   "entrypoints": {
     "main": [
       "dev.cosmos.bettercombat.swingguard.fabric.SwingGuardFabric"
+    ],
+    "client": [
+      "dev.cosmos.bettercombat.swingguard.fabric.SwingGuardFabricClient"
     ]
   },
   "mixins": [

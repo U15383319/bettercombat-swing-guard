@@ -6,7 +6,11 @@
   "mixins": [
     "LivingEntityMixin",
     "PlayerEntityMixin",
+    "PlayerManagerMixin",
     "ServerNetworkMixin"
+  ],
+  "client": [
+    "InGameHudMixin"
   ],
   "injectors": {
     "defaultRequire": 1
