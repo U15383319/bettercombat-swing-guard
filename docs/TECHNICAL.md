@@ -6,7 +6,7 @@ This guide describes the `main` branch, targeting Minecraft 1.21.1 and Better Co
 
 ## Compatibility and installation
 
-Use the Fabric or NeoForge build for your Minecraft version and loader. Install Better Combat and its required dependencies, including Fabric API on Fabric, Cloth Config, and playerAnimator. Better Combat's Minecraft 1.21.1 releases use NeoForge in place of Forge.
+Use the Fabric or NeoForge build for Minecraft 1.21.1. Install the corresponding Better Combat build with Cloth Config and playerAnimator. Fabric also requires Fabric API. The README links to the matching downloads.
 
 | Component | Build dependency |
 | --- | --- |
@@ -20,7 +20,7 @@ Use the Fabric or NeoForge build for your Minecraft version and loader. Install 
 | playerAnimator | 2.0.0-alpha1+1.21 |
 | Tiny Config (development runtime) | 3.1.0 |
 
-These are the versions pinned in [`gradle.properties`](../gradle.properties). The Fabric descriptor requires Fabric Loader 0.16.5 or newer; the NeoForge descriptor requires NeoForge 21.1.1 or newer. Both require Minecraft 1.21.1 and the exact Better Combat version above because the integration targets its networking API.
+These are the versions pinned in [`gradle.properties`](../gradle.properties). The Fabric descriptor requires Fabric Loader 0.16.5 or newer. The NeoForge descriptor requires NeoForge 21.1.1 or newer. Both require Java 21 or newer and Minecraft 1.21.1. Use the Better Combat builds linked in the README because the integration targets their networking API.
 
 Only items recognized by Better Combat's weapon registry, with at least one configured attack, can start a guard window. The integration depends on the attack and networking APIs of the targeted Better Combat release.
 

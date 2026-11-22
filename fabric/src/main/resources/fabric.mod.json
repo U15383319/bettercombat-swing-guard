@@ -3,10 +3,15 @@
   "id": "bettercombat_swing_guard",
   "version": "$version",
   "name": "Better Combat Swing Guard",
-  "description": "Better Combat weapon swings block incoming attacks from the front.",
+  "description": "Automatically blocks frontal hits during Better Combat weapon swings, with configurable guard-break cooldowns and an optional cooldown bar.",
   "authors": [
-    "Cosmos"
+    "Gvxwsur"
   ],
+  "contact": {
+    "homepage": "https://github.com/U15383319/bettercombat-swing-guard",
+    "sources": "https://github.com/U15383319/bettercombat-swing-guard",
+    "issues": "https://github.com/U15383319/bettercombat-swing-guard/issues"
+  },
   "license": "GPL-3.0-only",
   "environment": "*",
   "entrypoints": {

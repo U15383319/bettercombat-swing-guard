@@ -1,13 +1,18 @@
 modLoader="javafml"
 loaderVersion="[2,)"
 license="GPL-3.0-only"
+issueTrackerURL="https://github.com/U15383319/bettercombat-swing-guard/issues"
 
 [[mods]]
 modId="bettercombat_swing_guard"
 version="$version"
 displayName="Better Combat Swing Guard"
-authors="Cosmos"
-description='''Makes Better Combat weapon swings block incoming attacks from the front.'''
+authors="Gvxwsur"
+displayURL="https://github.com/U15383319/bettercombat-swing-guard"
+description='''Automatically blocks frontal hits during Better Combat weapon swings, with configurable guard-break cooldowns and an optional cooldown bar.'''
+
+[features.bettercombat_swing_guard]
+javaVersion="[21,)"
 
 [[dependencies.bettercombat_swing_guard]]
 modId="neoforge"
@@ -19,7 +24,7 @@ side="BOTH"
 [[dependencies.bettercombat_swing_guard]]
 modId="minecraft"
 type="required"
-versionRange="[1.21.1,1.21.2)"
+versionRange="[1.21.1]"
 ordering="NONE"
 side="BOTH"
 
