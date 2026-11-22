@@ -1,17 +1,26 @@
 # Better Combat Swing Guard
 
-A Better Combat add-on for Fabric and Forge that automatically blocks frontal attacks while you swing a weapon. No extra keybinds required.
+A Better Combat add-on for Fabric and Forge that automatically blocks frontal attacks during weapon swings. No extra keybinds required.
 
-- Guarding follows the full attack animation and stops when the swing is cancelled.
-- Uses vanilla shield rules, including weapon durability loss and axe disable cooldowns.
-- Supports both main-hand and off-hand attacks with Better Combat weapons.
+- Guarding follows the attack animation for both main-hand and off-hand swings.
+- Successful blocks can wear down the swinging weapon.
+- Guard breaks interrupt guarding and start a configurable cooldown of 5 seconds by default. An optional bar above the hotbar shows the remaining time.
 
 ## Requirements
 
-This branch (`1.19.2`) targets **Minecraft 1.19.2** and **Better Combat 1.7.1+1.19** with **Java 17**.
+- **Minecraft 1.19.2** and **Java 17**.
+- **Fabric Loader 0.14.9 or newer** with Fabric API, or **Forge 43.1 or newer**. [Fabric API](https://modrinth.com/mod/fabric-api)
+- **Better Combat 1.7.1+1.19** for your loader. [Fabric build](https://modrinth.com/mod/better-combat/version/ukboeB3U) · [Forge build](https://modrinth.com/mod/better-combat/version/d51cgiPN)
+- Better Combat's dependencies for your loader. [Cloth Config](https://modrinth.com/mod/cloth-config) · [playerAnimator](https://modrinth.com/mod/playeranimator)
 
-Install the matching Fabric or Forge JAR alongside Better Combat and its required dependencies.
+Install the matching Swing Guard JAR alongside these dependencies. In multiplayer, the server handles guarding and clients with the add-on can display the cooldown bar.
 
-See the [technical guide](docs/TECHNICAL.md) for dependency versions, detailed mechanics, implementation, and build instructions.
+[Technical guide](docs/TECHNICAL.md) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/U15383319/bettercombat-swing-guard/issues)
 
-Licensed under [GPL-3.0-only](LICENSE).
+## Credits
+
+Better Combat Swing Guard is developed by **Gvxwsur**. Thanks to **Daedelus**, **Malfu**, **KosmX**, and **Gecko** for Better Combat. [Better Combat project](https://github.com/ZsoltMolnarrr/BetterCombat)
+
+## License
+
+This add-on is licensed under the GNU General Public License v3.0 only (`GPL-3.0-only`). [Full license text](LICENSE)

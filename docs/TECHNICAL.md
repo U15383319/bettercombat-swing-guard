@@ -23,6 +23,15 @@ These are the versions pinned in [`gradle.properties`](../gradle.properties). Th
 
 Only items recognized by Better Combat's weapon registry, with at least one configured attack, can start a guard window. The integration depends on the attack and networking APIs of the targeted Better Combat release.
 
+## Configuration
+
+Fabric and Forge create `config/bettercombat_swing_guard.json` on first launch. Restart the game or server to apply changes.
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `guard_break_cooldown_ticks` | `100` | Cooldown in ticks after a guard break. The server setting controls gameplay. Set it to `0` to allow the next valid swing to guard immediately. |
+| `show_cooldown_bar` | `true` | Whether this client shows the cooldown bar above the hotbar. |
+
 ## Guard mechanics
 
 - A valid attack animation starts a guard window for the full server-calculated swing duration. Cancelling the swing ends it immediately.
@@ -30,7 +39,7 @@ Only items recognized by Better Combat's weapon registry, with at least one conf
 - Successful blocks use vanilla shield damage negation, sounds, status feedback, and attacker reactions.
 - If the incoming damage is at least 3 points, the swinging weapon takes `1 + floor(incoming damage)` durability damage through vanilla item durability handling.
 - Dual-wielding charges durability to the hand that performs the attack. Two-handed attacks use the main-hand weapon.
-- When vanilla axe shield disabling applies a shield cooldown, the current guard ends. Shield cooldowns also prevent a new guard from starting.
+- A successful shield disable ends the current guard and starts the configured player cooldown. Switching weapons does not clear it.
 - Guarding ends when its timer expires or the player dies, becomes a spectator, uses an item, changes the selected hotbar slot, or no longer holds the same eligible weapon stack. Breaking that weapon also ends the guard.
 - An active guard cannot be extended by another start packet, and a second guard cannot start in the same server tick.
 
@@ -42,7 +51,7 @@ Better Combat sends an `AttackAnimation` packet when a client starts an attack a
 
 [`GuardController`](../common/src/main/java/dev/cosmos/bettercombat/swingguard/logic/GuardController.java) handles the following checks:
 
-1. A stop-animation packet ends the guard. Other packets require a living, non-spectator player without a shield cooldown.
+1. A stop-animation packet ends the guard. Other packets require a living, non-spectator player whose swing-guard cooldown has expired.
 2. The selected hand must hold a registered weapon with configured attacks. Off-hand attacks require dual-wielding, and two-handed animations require a two-handed weapon.
 3. The animation name must match an attack configured on that weapon.
 4. The server attack duration must be finite and positive. The packet duration must be finite and differ by no more than `max(2 ticks, 35% of the server duration)`.
@@ -51,7 +60,7 @@ Better Combat sends an `AttackAnimation` packet when a client starts an attack a
 
 [`PlayerEntityMixin`](../common/src/main/java/dev/cosmos/bettercombat/swingguard/mixin/PlayerEntityMixin.java) maintains that state and handles durability and shield disable behavior. [`LivingEntityMixin`](../common/src/main/java/dev/cosmos/bettercombat/swingguard/mixin/LivingEntityMixin.java) lets an active swing guard satisfy the blocking check inside `LivingEntity.blockedByShield`; the remaining vanilla shield rules still apply.
 
-Using the existing animation packets avoids adding a separate client guard timer or a custom networking channel.
+The server syncs total and remaining swing-guard cooldown over the add-on's play channel. Forge uses the networking API bundled with Better Combat. The optional HUD bar fits between the experience bar and the hotbar.
 
 ## Project layout
 
