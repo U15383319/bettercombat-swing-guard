@@ -1,10 +1,11 @@
 package dev.cosmos.bettercombat.swingguard.mixin;
 
+import dev.cosmos.bettercombat.swingguard.SwingGuard;
 import dev.cosmos.bettercombat.swingguard.api.SwingGuardState;
 import net.bettercombat.logic.WeaponRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,6 +16,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(PlayerEntity.class)
 public abstract class PlayerEntityMixin implements SwingGuardState {
+    @Unique
+    private long swingGuard$cooldownEndsAt;
+    @Unique
+    private int swingGuard$cooldownDurationTicks;
     @Unique
     private int swingGuard$remainingTicks;
     @Unique
@@ -67,17 +72,45 @@ public abstract class PlayerEntityMixin implements SwingGuardState {
         }
     }
 
-    @Inject(method = "disableShield", at = @At("TAIL"))
-    private void swingGuard$respectAxeShieldDisable(boolean sprinting, CallbackInfo ci) {
-        PlayerEntity player = (PlayerEntity) (Object) this;
-        if (player.getItemCooldownManager().isCoolingDown(Items.SHIELD)) {
+    @Inject(
+            method = "disableShield",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/entity/player/ItemCooldownManager;set(Lnet/minecraft/item/Item;I)V",
+                    shift = At.Shift.AFTER
+            )
+    )
+    private void swingGuard$startCooldown(boolean sprinting, CallbackInfo ci) {
+        if ((Object) this instanceof ServerPlayerEntity player) {
             swingGuard$end();
+            int durationTicks = SwingGuard.config().guardBreakCooldownTicks();
+            swingGuard$setCooldown(durationTicks, durationTicks);
+            SwingGuard.syncGuardCooldown(player);
         }
     }
 
     @Override
+    public int swingGuard$getCooldownTicks() {
+        PlayerEntity player = (PlayerEntity) (Object) this;
+        long remainingTicks = swingGuard$cooldownEndsAt - player.getWorld().getTime();
+        return (int) Math.max(0L, Math.min(remainingTicks, swingGuard$cooldownDurationTicks));
+    }
+
+    @Override
+    public int swingGuard$getCooldownDurationTicks() {
+        return swingGuard$cooldownDurationTicks;
+    }
+
+    @Override
+    public void swingGuard$setCooldown(int remainingTicks, int durationTicks) {
+        PlayerEntity player = (PlayerEntity) (Object) this;
+        swingGuard$cooldownDurationTicks = Math.max(0, durationTicks);
+        swingGuard$cooldownEndsAt = player.getWorld().getTime() + MathHelper.clamp(remainingTicks, 0, swingGuard$cooldownDurationTicks);
+    }
+
+    @Override
     public boolean swingGuard$begin(int durationTicks, Hand hand, ItemStack weaponStack, long serverTick) {
-        if (swingGuard$remainingTicks > 0 || serverTick == swingGuard$lastStartTick) {
+        if (swingGuard$remainingTicks > 0 || serverTick == swingGuard$lastStartTick || swingGuard$getCooldownTicks() > 0) {
             return false;
         }
 
@@ -110,7 +143,7 @@ public abstract class PlayerEntityMixin implements SwingGuardState {
                 || player.isSpectator()
                 || player.isUsingItem()
                 || player.getInventory().selectedSlot != swingGuard$selectedSlot
-                || player.getItemCooldownManager().isCoolingDown(Items.SHIELD)) {
+                || swingGuard$getCooldownTicks() > 0) {
             return false;
         }
 

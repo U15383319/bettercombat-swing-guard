@@ -8,7 +8,6 @@ import net.bettercombat.logic.PlayerAttackHelper;
 import net.bettercombat.logic.WeaponRegistry;
 import net.bettercombat.network.Packets;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
@@ -34,7 +33,7 @@ public final class GuardController {
 
         if (!player.isAlive()
                 || player.isSpectator()
-                || player.getItemCooldownManager().isCoolingDown(Items.SHIELD)) {
+                || state.swingGuard$getCooldownTicks() > 0) {
             state.swingGuard$end();
             return;
         }

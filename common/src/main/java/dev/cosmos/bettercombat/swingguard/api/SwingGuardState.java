@@ -10,6 +10,12 @@ public interface SwingGuardState {
 
     boolean swingGuard$isGuarding();
 
+    int swingGuard$getCooldownTicks();
+
+    int swingGuard$getCooldownDurationTicks();
+
+    void swingGuard$setCooldown(int remainingTicks, int durationTicks);
+
     ItemStack swingGuard$getGuardingStack();
 
     Hand swingGuard$getGuardingHand();
