@@ -7,6 +7,7 @@ issueTrackerURL="https://github.com/U15383319/bettercombat-swing-guard/issues"
 modId="bettercombat_swing_guard"
 version="$version"
 displayName="Better Combat Swing Guard"
+logoFile="assets/bettercombat_swing_guard/icon.png"
 authors="Gvxwsur"
 displayURL="https://github.com/U15383319/bettercombat-swing-guard"
 description='''Automatically blocks frontal hits during Better Combat weapon swings, with configurable guard-break cooldowns and an optional cooldown bar.'''

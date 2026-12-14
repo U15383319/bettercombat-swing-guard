@@ -12,3 +12,29 @@ dependencies {
 architectury {
     common(rootProject.platforms.split(","))
 }
+
+// Keep the full-size artwork for publishing and ship a smaller copy in the mod.
+def generateModIcon = tasks.register("generateModIcon") {
+    def logo = rootProject.file("publish/logo.png")
+    def icon = layout.buildDirectory.file("generated/icon/icon.png")
+    inputs.file(logo)
+    outputs.file(icon)
+
+    doLast {
+        def source = javax.imageio.ImageIO.read(logo)
+        def thumbnail = new java.awt.image.BufferedImage(256, 256, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+        def graphics = thumbnail.createGraphics()
+        try {
+            graphics.drawImage(source.getScaledInstance(256, 256, java.awt.Image.SCALE_AREA_AVERAGING), 0, 0, null)
+        } finally {
+            graphics.dispose()
+        }
+        javax.imageio.ImageIO.write(thumbnail, "png", icon.get().asFile)
+    }
+}
+
+processResources {
+    from(generateModIcon) {
+        into "assets/bettercombat_swing_guard"
+    }
+}
