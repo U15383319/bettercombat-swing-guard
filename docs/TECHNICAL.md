@@ -106,3 +106,18 @@ Run the Fabric headless GameTest server with JDK 21:
 ```
 
 The tests exercise Better Combat's real animation handler and vanilla damage processing. They cover guard activation and cancellation, invalid payload rejection, conditional attacks sharing an animation, dual-wielding, disabled combat, front/back direction checks, weapon durability, axe disabling, and weapon replacement. The test mod is kept in a separate source set and is excluded from release JARs. Results are written to `fabric/build/gametest/results.xml`.
+
+### Rendered client checks
+
+Run [the client smoke test](../tools/client-smoke/Run-ClientSmoke.ps1) from PowerShell 7 on a Windows desktop. Set `JAVA_HOME` to JDK 21 for 1.21.1 or JDK 17 for earlier versions.
+
+```powershell
+./tools/client-smoke/Run-ClientSmoke.ps1 -Version 1.21.1 -Loader neoforge
+./tools/client-smoke/Run-ClientSmoke.ps1 -Version 1.20.1 -Loader forge
+```
+
+Fabric is supported on all four branches. Use NeoForge on 1.21.1 and Forge on 1.20.1, 1.19.2 and 1.18.2. The default revision is `main` for 1.21.1 and the matching version branch otherwise. Use `-Revision <commit>` to pin the source. Uncommitted changes are excluded. With a populated Loom cache, `-CachedAssets` skips asset downloads and `-Offline` disables Gradle dependency downloads.
+
+Each run uses a fresh Git archive under `.smoke/client-qa`. The script installs test mixins and a stick inheriting the Better Combat claymore preset in that archive only. It opens a real client, creates a survival world, invokes the client attack method and simulates incoming hits on the integrated server. Let it close automatically. For 1.20.1 Forge, the test archive loads the original MixinExtras runtime dependency to preserve its nested JAR metadata.
+
+Check `probe.log` and `screenshots` in the printed run directory. The script requires both a successful Gradle exit and a final `PASS`. It checks the guarding hand, health and durability after frontal hits, guard break, cooldown expiry, and the orange bar width in the framebuffer at two GUI scales. It also hides the HUD and temporarily disables the bar setting in memory. Review the PNGs for animation poses and overlap with the XP bar and hotbar. These checks use the development classpath and integrated networking. Test packaged JARs and remote multiplayer separately before release.
