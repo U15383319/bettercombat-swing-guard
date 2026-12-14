@@ -3,7 +3,7 @@
   "id": "swingguard_gametest",
   "version": "1.0.0",
   "name": "Swing Guard GameTests",
-  "license": "GPL-3.0-only",
+  "license": "LGPL-3.0-or-later",
   "environment": "server",
   "entrypoints": {
     "fabric-gametest": [

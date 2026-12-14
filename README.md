@@ -23,4 +23,4 @@ Better Combat Swing Guard is developed by **Gvxwsur**. Thanks to **Daedelus**, *
 
 ## License
 
-This add-on is licensed under the GNU General Public License v3.0 only (`GPL-3.0-only`). [Full license text](LICENSE)
+This add-on is licensed under the GNU Lesser General Public License v3.0 or later (`LGPL-3.0-or-later`). See the [LGPLv3 text](LICENSE) and the [GPLv3 terms it incorporates](docs/GPL-3.0.txt).

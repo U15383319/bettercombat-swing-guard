@@ -27,4 +27,4 @@ Edit `config/bettercombat_swing_guard.json` and restart the game or server to ap
 
 Developed by **Gvxwsur**. Thanks to Daedelus, Malfu, KosmX, and Gecko for Better Combat. [Better Combat project](https://github.com/ZsoltMolnarrr/BetterCombat)
 
-Licensed under GNU GPL v3.0 only. [Source code](https://github.com/U15383319/bettercombat-swing-guard) · [License](https://github.com/U15383319/bettercombat-swing-guard/blob/main/LICENSE) · [Report an issue](https://github.com/U15383319/bettercombat-swing-guard/issues)
+Licensed under the GNU Lesser General Public License v3.0 or later (`LGPL-3.0-or-later`). [Source code](https://github.com/U15383319/bettercombat-swing-guard) · [License](https://github.com/U15383319/bettercombat-swing-guard/blob/main/LICENSE) · [Report an issue](https://github.com/U15383319/bettercombat-swing-guard/issues)
