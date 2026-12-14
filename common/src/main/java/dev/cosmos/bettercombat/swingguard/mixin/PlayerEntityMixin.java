@@ -2,6 +2,7 @@ package dev.cosmos.bettercombat.swingguard.mixin;
 
 import dev.cosmos.bettercombat.swingguard.SwingGuard;
 import dev.cosmos.bettercombat.swingguard.api.SwingGuardState;
+import net.bettercombat.api.CombatFlags;
 import net.bettercombat.logic.WeaponRegistry;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -132,6 +133,10 @@ public abstract class PlayerEntityMixin implements SwingGuardState {
         }
 
         PlayerEntity player = (PlayerEntity) (Object) this;
+        if (CombatFlags.isAttackDisabled(player)) {
+            swingGuard$end();
+            return false;
+        }
         if (!player.isAlive()
                 || player.isSpectator()
                 || player.isUsingItem()

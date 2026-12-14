@@ -1,19 +1,14 @@
 package dev.cosmos.bettercombat.swingguard.logic;
 
 import dev.cosmos.bettercombat.swingguard.api.SwingGuardState;
-import net.bettercombat.BetterCombatMod;
-import net.bettercombat.api.WeaponAttributes;
+import net.bettercombat.api.AttackHand;
+import net.bettercombat.api.CombatFlags;
 import net.bettercombat.logic.AnimatedHand;
 import net.bettercombat.logic.PlayerAttackHelper;
-import net.bettercombat.logic.WeaponRegistry;
 import net.bettercombat.network.Packets;
-import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
-
-import java.util.Arrays;
-import java.util.Objects;
 
 public final class GuardController {
     private static final int MAX_GUARD_TICKS = 200;
@@ -33,25 +28,8 @@ public final class GuardController {
 
         if (!player.isAlive()
                 || player.isSpectator()
+                || CombatFlags.isAttackDisabled(player)
                 || state.swingGuard$getCooldownTicks() > 0) {
-            state.swingGuard$end();
-            return;
-        }
-
-        Hand hand = packet.animatedHand().isOffHand() ? Hand.OFF_HAND : Hand.MAIN_HAND;
-        ItemStack stack = player.getStackInHand(hand);
-        WeaponAttributes attributes = WeaponRegistry.getAttributes(stack);
-
-        if (!isValidHand(packet.animatedHand(), player, stack, attributes)) {
-            state.swingGuard$end();
-            return;
-        }
-
-        WeaponAttributes.Attack attack = Arrays.stream(attributes.attacks())
-                .filter(candidate -> Objects.equals(candidate.animation(), packet.animationName()))
-                .findFirst()
-                .orElse(null);
-        if (attack == null) {
             state.swingGuard$end();
             return;
         }
@@ -69,9 +47,13 @@ public final class GuardController {
             return;
         }
 
-        double upswingRate = MathHelper.clamp(attack.upswing(), 0.0D, 1.0D)
-                * BetterCombatMod.config.getUpswingMultiplier();
-        float minimumCooldown = (float) Math.max(0.0D, 1.0D - upswingRate - COOLDOWN_TOLERANCE);
+        AttackHand attack = matchAttack(player, packet);
+        if (attack == null) {
+            state.swingGuard$end();
+            return;
+        }
+
+        float minimumCooldown = (float) Math.max(0.0D, 1.0D - attack.upswingRate() - COOLDOWN_TOLERANCE);
         if (player.getAttackCooldownProgress(0.5F) < minimumCooldown) {
             state.swingGuard$end();
             return;
@@ -80,26 +62,30 @@ public final class GuardController {
         int durationTicks = MathHelper.clamp(Math.round(serverLength), 1, MAX_GUARD_TICKS);
         state.swingGuard$begin(
                 durationTicks,
-                hand,
-                stack,
+                attack.isOffHand() ? Hand.OFF_HAND : Hand.MAIN_HAND,
+                attack.itemStack(),
                 player.getWorld().getTime()
         );
     }
 
-    private static boolean isValidHand(
-            AnimatedHand animatedHand,
-            ServerPlayerEntity player,
-            ItemStack stack,
-            WeaponAttributes attributes
-    ) {
-        if (stack.isEmpty() || attributes == null || attributes.attacks() == null || attributes.attacks().length == 0) {
-            return false;
-        }
+    private static AttackHand matchAttack(ServerPlayerEntity player, Packets.AttackAnimation packet) {
+        // The combo index arrives later with the hit request. Walk one filtered combo for this hand.
+        int first = packet.animatedHand().isOffHand() ? 1 : 0;
+        int step = PlayerAttackHelper.isDualWielding(player) ? 2 : 1;
+        for (int index = 0, total = 1; index < total; index++) {
+            AttackHand candidate = PlayerAttackHelper.getCurrentAttack(player, first + index * step);
+            if (candidate == null || candidate.itemStack().isEmpty()
+                    || AnimatedHand.from(candidate.isOffHand(), candidate.attributes().isTwoHanded()) != packet.animatedHand()) {
+                return null;
+            }
 
-        return switch (animatedHand) {
-            case TWO_HANDED -> attributes.isTwoHanded();
-            case OFF_HAND -> !attributes.isTwoHanded() && PlayerAttackHelper.isDualWielding(player);
-            case MAIN_HAND -> !attributes.isTwoHanded();
-        };
+            // Better Combat sends the effective rate as a float, even when two rates round to the same tick.
+            if (candidate.attack().animation().equals(packet.animationName())
+                    && (float) candidate.upswingRate() == packet.upswing()) {
+                return candidate;
+            }
+            total = candidate.combo().total();
+        }
+        return null;
     }
 }

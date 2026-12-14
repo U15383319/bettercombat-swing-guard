@@ -44,6 +44,7 @@ Fabric and NeoForge create `config/bettercombat_swing_guard.json` on first launc
 - Dual-wielding charges durability to the hand that performs the attack. Two-handed attacks use the main-hand weapon.
 - Shield disabling ends the current guard and starts the configured swing-guard cooldown on the player. Changing weapons does not clear it. The next valid swing can start a guard after the cooldown expires.
 - Guarding ends when its timer expires or the player dies, becomes a spectator, uses an item, changes the selected hotbar slot, or no longer holds the same eligible weapon stack. Breaking that weapon also ends the guard.
+- Disabling Better Combat attacks for a player through its API or the `bettercombat_disabled` tag interrupts guarding without starting a guard-break cooldown. Re-enabling attacks requires a fresh swing to guard again.
 - An active guard cannot be extended by another start packet, and a second guard cannot start in the same server tick.
 
 The feature activates automatically without an additional keybind. It leaves Better Combat's hit detection, combos, damage, and animations unchanged.
@@ -54,10 +55,10 @@ Better Combat sends an `AttackAnimation` payload when a client starts an attack 
 
 [`GuardController`](../common/src/main/java/dev/cosmos/bettercombat/swingguard/logic/GuardController.java) handles the following checks:
 
-1. A stop-animation packet ends the guard. Other packets require a living, non-spectator player whose swing-guard cooldown has expired.
-2. The selected hand must hold a registered weapon with configured attacks. Off-hand attacks require dual-wielding, and two-handed animations require a two-handed weapon.
-3. The animation name must match an attack configured on that weapon.
-4. The server attack duration must be finite and positive. The packet duration must be finite and differ by no more than `max(2 ticks, 35% of the server duration)`.
+1. A stop-animation packet ends the guard. Other packets require a living, non-spectator player with Better Combat attacks enabled and no swing-guard cooldown.
+2. The server attack duration must be finite and positive. The packet duration must be finite and differ by no more than `max(2 ticks, 35% of the server duration)`.
+3. Better Combat selects eligible attacks for the current equipment and player state. Off-hand attacks require dual-wielding, and two-handed animations require a two-handed weapon.
+4. The animation packet arrives before the hit request carrying the combo index. Swing Guard checks one cycle of eligible attacks for the given hand, matching both the animation name and the effective upswing rate sent by Better Combat. Moves with identical hand, animation and rate have the same guard timing.
 5. Attack cooldown progress must be at least `max(0, 1 - clamp(upswing, 0, 1) * upswingMultiplier - 0.20)`.
 6. A valid guard uses the rounded server duration, clamped to 1-200 ticks, and records the attacking hand, weapon stack, selected slot, and start tick.
 
@@ -104,4 +105,4 @@ Run the Fabric headless GameTest server with JDK 21:
 .\gradlew.bat :fabric:runGameTest
 ```
 
-The tests exercise Better Combat's real animation handler and vanilla damage processing: guard activation and cancellation, invalid payload rejection, dual-wielding, front/back direction checks, weapon durability, axe disabling, and weapon replacement. The test mod is kept in a separate source set and is excluded from release JARs. Results are written to `fabric/build/gametest/results.xml`.
+The tests exercise Better Combat's real animation handler and vanilla damage processing. They cover guard activation and cancellation, invalid payload rejection, conditional attacks sharing an animation, dual-wielding, disabled combat, front/back direction checks, weapon durability, axe disabling, and weapon replacement. The test mod is kept in a separate source set and is excluded from release JARs. Results are written to `fabric/build/gametest/results.xml`.
