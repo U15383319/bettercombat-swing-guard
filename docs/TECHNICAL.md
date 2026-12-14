@@ -53,7 +53,7 @@ Better Combat sends an `AttackAnimation` packet when a client starts an attack a
 
 1. A stop-animation packet ends the guard. Other packets require a living, non-spectator player whose swing-guard cooldown has expired.
 2. The selected hand must hold a registered weapon with configured attacks. Off-hand attacks require dual-wielding, and two-handed animations require a two-handed weapon.
-3. The animation name must match an attack configured on that weapon.
+3. The start packet has no combo index. The animation name and effective upswing rate must match an attack whose Better Combat conditions pass for the current player and attacking hand. If no attack qualifies, the swing cannot guard.
 4. The server attack duration must be finite and positive. The packet duration must be finite and differ by no more than `max(2 ticks, 35% of the server duration)`.
 5. Attack cooldown progress must be at least `max(0, 1 - clamp(upswing, 0, 1) * upswingMultiplier - 0.20)`.
 6. A valid guard uses the rounded server duration, clamped to 1-200 ticks, and records the attacking hand, weapon stack, selected slot, and start tick.
@@ -92,3 +92,7 @@ forge/build/libs/bettercombat-swing-guard-forge-1.0.0+1.20.1.jar
 ```
 
 Choose the JAR for your loader. The `-dev`, `-dev-shadow`, and `-sources` JARs are development artifacts.
+
+## Guard regression tests
+
+Run `.\gradlew.bat :fabric:runGameTest` with JDK 17. The Fabric test mod uses item-specific Better Combat attacks to check shared animations with different upswing rates, hand and equipment conditions, and swings with no eligible attacks. The test mod is excluded from release JARs.

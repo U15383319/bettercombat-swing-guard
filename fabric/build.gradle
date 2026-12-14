@@ -71,3 +71,31 @@ components.java {
         skip()
     }
 }
+
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+}
+
+loom {
+    mods {
+        bettercombat_swing_guard {
+            sourceSet sourceSets.main
+            sourceSet project(":common").sourceSets.main
+        }
+        swingguard_gametest {
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs {
+        gameTest {
+            server()
+            source sourceSets.gametest
+            runDir "build/gametest"
+            vmArg "-Dfabric-api.gametest"
+            vmArg "-Dfabric-api.gametest.report-file=${project.file('build/gametest/results.xml').absolutePath}"
+        }
+    }
+}
