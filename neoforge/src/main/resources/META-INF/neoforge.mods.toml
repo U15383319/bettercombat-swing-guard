@@ -32,7 +32,7 @@ side="BOTH"
 [[dependencies.bettercombat_swing_guard]]
 modId="bettercombat"
 type="required"
-versionRange="[$better_combat_version]"
+versionRange="[$better_combat_version,)"
 ordering="AFTER"
 side="BOTH"
 
