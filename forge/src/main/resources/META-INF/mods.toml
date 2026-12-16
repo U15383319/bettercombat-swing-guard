@@ -29,6 +29,6 @@ side="BOTH"
 [[dependencies.bettercombat_swing_guard]]
 modId="bettercombat"
 mandatory=true
-versionRange="[1.7.1,1.8.0)"
+versionRange="[$better_combat_version,)"
 ordering="AFTER"
 side="BOTH"
